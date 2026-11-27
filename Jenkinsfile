@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    options {
+        disableConcurrentBuilds(abortPrevious: true)
+    }
+
     environment {
         BACK_IMAGE  = 'gadraaii/devops-backend'
         FRONT_IMAGE = 'gadraaii/devops-frontend'
@@ -53,14 +57,12 @@ pipeline {
                 expression { currentBuild.currentResult == 'SUCCESS' }
             }
             steps {
-                withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
-                    sh 'kubectl get nodes'
-                    sh 'for f in k8s/*.yaml; do sed "s/IMAGE_TAG/$BUILD_NUMBER/g" "$f" | kubectl apply -f -; done'
-                    sh 'kubectl rollout status deployment/mysql-db --timeout=600s'
-                    sh 'kubectl rollout status deployment/devops-backend --timeout=600s'
-                    sh 'kubectl rollout status deployment/devops-frontend --timeout=300s'
-                    sh 'kubectl get pods,svc'
-                }
+                sh 'kubectl get nodes'
+                sh 'for f in k8s/*.yaml; do sed "s/IMAGE_TAG/$BUILD_NUMBER/g" "$f" | kubectl apply -f -; done'
+                sh 'kubectl rollout status deployment/mysql-db --timeout=600s'
+                sh 'kubectl rollout status deployment/devops-backend --timeout=600s'
+                sh 'kubectl rollout status deployment/devops-frontend --timeout=300s'
+                sh 'kubectl get pods,svc'
             }
         }
     }
